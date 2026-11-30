@@ -42,8 +42,10 @@ class NewsletterController extends Controller
 
         $biigleEmailVerified = false;
         if (config('biigle.email_verification') && !config('biigle.offline_mode')) {
-            $user = User::where('email', $s->email)->first();
-            $biigleEmailVerified = $user?->hasVerifiedEmail() ?? false;
+            $user = $request->user();
+            $biigleEmailVerified = $user instanceof User
+                && $user->email === $s->email
+                && $user->hasVerifiedEmail();
         }
 
         if ($biigleEmailVerified) {

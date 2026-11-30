@@ -64,10 +64,11 @@ class NewsletterControllerTest extends ApiTestCase
         ]);
         Notification::fake();
         Honeypot::disable();
-        UserTest::create([
+        $user = UserTest::create([
             'email' => 'joe@user.com',
             'email_verified_at' => now(),
         ]);
+        $this->actingAs($user);
 
         $this->post('newsletter/subscribe', [
                 'email' => 'joe@user.com',
@@ -78,6 +79,62 @@ class NewsletterControllerTest extends ApiTestCase
         $subscriber = NewsletterSubscriber::where('email', 'joe@user.com')->firstOrFail();
         $this->assertTrue($subscriber->hasVerifiedEmail());
         Notification::assertNothingSent();
+    }
+
+    public function testAnonymousSubscriptionDoesNotReuseVerifiedBiigleEmail()
+    {
+        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
+        Notification::fake();
+        Honeypot::disable();
+        UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => now()]);
+
+        $this->post('newsletter/subscribe', [
+                'email' => 'joe@user.com',
+                'homepage' => 'abc',
+            ])
+            ->assertRedirect('newsletter/verify');
+
+        $subscriber = NewsletterSubscriber::where('email', 'joe@user.com')->firstOrFail();
+        $this->assertFalse($subscriber->hasVerifiedEmail());
+        Notification::assertSentTo($subscriber, VerifyEmail::class);
+    }
+
+    public function testSubscriptionDoesNotReuseAnotherUsersVerifiedEmail()
+    {
+        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
+        Notification::fake();
+        Honeypot::disable();
+        UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => now()]);
+        $this->actingAs(UserTest::create(['email' => 'other@user.com', 'email_verified_at' => now()]));
+
+        $this->post('newsletter/subscribe', [
+                'email' => 'joe@user.com',
+                'homepage' => 'abc',
+            ])
+            ->assertRedirect('newsletter/verify');
+
+        $subscriber = NewsletterSubscriber::where('email', 'joe@user.com')->firstOrFail();
+        $this->assertFalse($subscriber->hasVerifiedEmail());
+        Notification::assertSentTo($subscriber, VerifyEmail::class);
+    }
+
+    public function testSubscriptionRequiresVerificationForUnverifiedBiigleUser()
+    {
+        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
+        Notification::fake();
+        Honeypot::disable();
+        $user = UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => null]);
+        $this->actingAs($user);
+
+        $this->post('newsletter/subscribe', [
+                'email' => 'joe@user.com',
+                'homepage' => 'abc',
+            ])
+            ->assertRedirect('newsletter/verify');
+
+        $subscriber = NewsletterSubscriber::where('email', 'joe@user.com')->firstOrFail();
+        $this->assertFalse($subscriber->hasVerifiedEmail());
+        Notification::assertSentTo($subscriber, VerifyEmail::class);
     }
 
     public function testCreateDuplicate()
