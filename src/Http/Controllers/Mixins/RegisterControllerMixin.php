@@ -23,6 +23,9 @@ class RegisterControllerMixin
             if ($this->isBiigleEmailVerificationEnabled()) {
                 if ($user->hasVerifiedEmail()) {
                     $s->markEmailAsVerified();
+                } elseif (!$s->hasVerifiedEmail()) {
+                    $s->registration_user_uuid = $user->uuid;
+                    $s->save();
                 }
             } elseif ($s->wasRecentlyCreated) {
                 $s->sendEmailVerificationNotification();

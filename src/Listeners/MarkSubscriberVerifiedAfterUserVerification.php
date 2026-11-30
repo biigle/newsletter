@@ -15,13 +15,20 @@ class MarkSubscriberVerifiedAfterUserVerification
         }
 
         $user = $event->user;
-        if (!$user instanceof User) {
+        if (!$user instanceof User || !$user->uuid) {
             return;
         }
 
-        $subscriber = NewsletterSubscriber::where('email', $user->email)->first();
-        if ($subscriber && !$subscriber->hasVerifiedEmail()) {
-            $subscriber->markEmailAsVerified();
+        $subscriber = NewsletterSubscriber::where('registration_user_uuid', $user->uuid)
+            ->where('email', $user->email)
+            ->first();
+        if ($subscriber) {
+            $subscriber->registration_user_uuid = null;
+            if ($subscriber->hasVerifiedEmail()) {
+                $subscriber->save();
+            } else {
+                $subscriber->markEmailAsVerified();
+            }
         }
     }
 }
