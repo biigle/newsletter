@@ -44,8 +44,6 @@ class RegisterControllerMixinTest extends TestCase
     {
         config([
             'biigle.user_registration' => true,
-            'biigle.email_verification' => true,
-            'biigle.offline_mode' => false,
         ]);
         Notification::fake();
         Honeypot::disable();
@@ -79,8 +77,6 @@ class RegisterControllerMixinTest extends TestCase
     {
         config([
             'biigle.user_registration' => true,
-            'biigle.email_verification' => true,
-            'biigle.offline_mode' => false,
         ]);
         Notification::fake();
         Honeypot::disable();
@@ -114,8 +110,6 @@ class RegisterControllerMixinTest extends TestCase
     {
         config([
             'biigle.user_registration' => true,
-            'biigle.email_verification' => true,
-            'biigle.offline_mode' => false,
         ]);
         Notification::fake();
         Honeypot::disable();
@@ -147,8 +141,6 @@ class RegisterControllerMixinTest extends TestCase
     {
         config([
             'biigle.user_registration' => true,
-            'biigle.email_verification' => true,
-            'biigle.offline_mode' => false,
         ]);
         Notification::fake();
         Honeypot::disable();
@@ -175,7 +167,6 @@ class RegisterControllerMixinTest extends TestCase
 
     public function testVerificationWithoutUserUuidDoesNotConfirmPublicSubscription()
     {
-        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
         $subscriber = NewsletterSubscriber::factory()->create(['email' => 'a@ma.il']);
         $user = new User;
         $user->email = $subscriber->email;

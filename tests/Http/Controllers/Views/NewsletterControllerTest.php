@@ -58,10 +58,6 @@ class NewsletterControllerTest extends ApiTestCase
 
     public function testCreateReusesVerifiedBiigleEmail()
     {
-        config([
-            'biigle.email_verification' => true,
-            'biigle.offline_mode' => false,
-        ]);
         Notification::fake();
         Honeypot::disable();
         $user = UserTest::create([
@@ -83,7 +79,6 @@ class NewsletterControllerTest extends ApiTestCase
 
     public function testAnonymousSubscriptionDoesNotReuseVerifiedBiigleEmail()
     {
-        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
         Notification::fake();
         Honeypot::disable();
         UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => now()]);
@@ -101,7 +96,6 @@ class NewsletterControllerTest extends ApiTestCase
 
     public function testSubscriptionDoesNotReuseAnotherUsersVerifiedEmail()
     {
-        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
         Notification::fake();
         Honeypot::disable();
         UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => now()]);
@@ -120,7 +114,6 @@ class NewsletterControllerTest extends ApiTestCase
 
     public function testSubscriptionRequiresVerificationForUnverifiedBiigleUser()
     {
-        config(['biigle.email_verification' => true, 'biigle.offline_mode' => false]);
         Notification::fake();
         Honeypot::disable();
         $user = UserTest::create(['email' => 'joe@user.com', 'email_verified_at' => null]);
